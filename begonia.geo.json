@@ -630,9 +630,10 @@
         "PROVINCENAME": "江西省",
         "PROVINCENAME_EN": "Kiangsi Province",
         "center": [
-          116.12522959067314,
-          27.4397098974439
-        ]
+          116.1252,
+          27.4397
+        ],
+        "admin_code": "04"
       }
     },
     {
@@ -1684,9 +1685,10 @@
         "PROVINCENAME": "西藏地方",
         "PROVINCENAME_EN": "Tibet Territory",
         "center": [
-          85.7002160959961,
-          31.93356345439001
-        ]
+          85.7002,
+          31.9336
+        ],
+        "admin_code": "37"
       }
     },
     {
@@ -2342,9 +2344,10 @@
         "PROVINCENAME": "吉林省",
         "PROVINCENAME_EN": "Kirin Province",
         "center": [
-          128.28610426345116,
-          45.02633897861104
-        ]
+          128.2861,
+          45.0263
+        ],
+        "admin_code": "29"
       }
     },
     {
@@ -3240,9 +3243,10 @@
         "PROVINCENAME": "蒙古地方",
         "PROVINCENAME_EN": "Mongolia Area",
         "center": [
-          103.67544747452138,
-          47.64633821893375
-        ]
+          103.6754,
+          47.6463
+        ],
+        "admin_code": "38"
       }
     },
     {
@@ -3750,9 +3754,10 @@
         "PROVINCENAME": "寧夏省",
         "PROVINCENAME_EN": "Ningsia Province",
         "center": [
-          102.19480508238871,
-          39.625669832197076
-        ]
+          102.1948,
+          39.6257
+        ],
+        "admin_code": "21"
       }
     },
     {
@@ -4600,9 +4605,10 @@
         "PROVINCENAME": "西康省",
         "PROVINCENAME_EN": "Sikang Province",
         "center": [
-          97.15834265199186,
-          30.85213521406891
-        ]
+          97.1583,
+          30.8521
+        ],
+        "admin_code": "08"
       }
     },
     {
@@ -5598,9 +5604,10 @@
         "PROVINCENAME": "雲南省",
         "PROVINCENAME_EN": "Yunnan Province",
         "center": [
-          101.86828621803454,
-          25.100017479523103
-        ]
+          101.8683,
+          25.1
+        ],
+        "admin_code": "13"
       }
     },
     {
@@ -6172,9 +6179,10 @@
         "PROVINCENAME": "察哈爾省",
         "PROVINCENAME_EN": "Chahar Province",
         "center": [
-          115.548472367356,
-          43.20403734769551
-        ]
+          115.5485,
+          43.204
+        ],
+        "admin_code": "24"
       }
     },
     {
@@ -6638,9 +6646,10 @@
         "PROVINCENAME": "熱河省",
         "PROVINCENAME_EN": "Jehol Province",
         "center": [
-          118.98186836053645,
-          42.81573662899231
-        ]
+          118.9819,
+          42.8157
+        ],
+        "admin_code": "25"
       }
     },
     {
@@ -7240,9 +7249,10 @@
         "PROVINCENAME": "黑龍江省",
         "PROVINCENAME_EN": "Heilungkiang Province",
         "center": [
-          123.96731875605585,
-          49.446386181577076
-        ]
+          123.9673,
+          49.4464
+        ],
+        "admin_code": "32"
       }
     },
     {
@@ -7642,9 +7652,10 @@
         "PROVINCENAME": "山西省",
         "PROVINCENAME_EN": "Shansi Province",
         "center": [
-          112.93949497566263,
-          37.71279314688628
-        ]
+          112.9395,
+          37.7128
+        ],
+        "admin_code": "18"
       }
     },
     {
@@ -8256,9 +8267,10 @@
         "PROVINCENAME": "貴州省",
         "PROVINCENAME_EN": "Kweichow Province",
         "center": [
-          106.5502222713408,
-          26.992223933787564
-        ]
+          106.5502,
+          26.9922
+        ],
+        "admin_code": "14"
       }
     },
     {
@@ -8806,9 +8818,10 @@
         "PROVINCENAME": "河南省",
         "PROVINCENAME_EN": "Honan Province",
         "center": [
-          113.76733177119436,
-          34.31133486206432
-        ]
+          113.7673,
+          34.3113
+        ],
+        "admin_code": "17"
       }
     },
     {
@@ -9364,9 +9377,10 @@
         "PROVINCENAME": "安徽省",
         "PROVINCENAME_EN": "Anhwei Province",
         "center": [
-          117.3743814326071,
-          31.733617233798334
-        ]
+          117.3744,
+          31.7336
+        ],
+        "admin_code": "03"
       }
     },
     {
@@ -10038,9 +10052,10 @@
         "PROVINCENAME": "湖北省",
         "PROVINCENAME_EN": "Hupeh Province",
         "center": [
-          112.31537340815632,
-          31.371882074648106
-        ]
+          112.3154,
+          31.3719
+        ],
+        "admin_code": "05"
       }
     },
     {
@@ -10756,9 +10771,10 @@
         "PROVINCENAME": "湖南省",
         "PROVINCENAME_EN": "Hunan Province",
         "center": [
-          111.57425119853404,
-          27.44084216548358
-        ]
+          111.5743,
+          27.4408
+        ],
+        "admin_code": "06"
       }
     },
     {
@@ -11110,9 +11126,10 @@
         "PROVINCENAME": "綏遠省",
         "PROVINCENAME_EN": "Suiyuan Province",
         "center": [
-          109.20738205483806,
-          40.590063061011534
-        ]
+          109.2074,
+          40.5901
+        ],
+        "admin_code": "23"
       }
     },
     {
@@ -11868,9 +11885,10 @@
         "PROVINCENAME": "陝西省",
         "PROVINCENAME_EN": "Shensi Province",
         "center": [
-          108.71743785227517,
-          35.73522949214742
-        ]
+          108.7174,
+          35.7352
+        ],
+        "admin_code": "19"
       }
     },
     {
@@ -12938,9 +12956,10 @@
         "PROVINCENAME": "四川省",
         "PROVINCENAME_EN": "Szechwan Province",
         "center": [
-          105.27263841957745,
-          30.125094128591236
-        ]
+          105.2726,
+          30.1251
+        ],
+        "admin_code": "07"
       }
     },
     {
@@ -14016,9 +14035,10 @@
         "PROVINCENAME": "甘肅省",
         "PROVINCENAME_EN": "Kansu Province",
         "center": [
-          100.86767956660879,
-          37.663542369934476
-        ]
+          100.8677,
+          37.6635
+        ],
+        "admin_code": "20"
       }
     },
     {
@@ -14818,9 +14838,10 @@
         "PROVINCENAME": "青海省",
         "PROVINCENAME_EN": "Tsinghai Province",
         "center": [
-          96.31876518331666,
-          35.37007298458066
-        ]
+          96.3188,
+          35.3701
+        ],
+        "admin_code": "22"
       }
     },
     {
@@ -15800,9 +15821,10 @@
         "PROVINCENAME": "新疆省",
         "PROVINCENAME_EN": "Sinkiang Province",
         "center": [
-          85.04577211269287,
-          42.27799616169359
-        ]
+          85.0458,
+          42.278
+        ],
+        "admin_code": "35"
       }
     },
     {
@@ -23260,9 +23282,10 @@
         "PROVINCENAME": "遼寧省",
         "PROVINCENAME_EN": "Liaoning Province",
         "center": [
-          123.68683397176042,
-          43.12723153705585
-        ]
+          123.6868,
+          43.1272
+        ],
+        "admin_code": "26"
       }
     },
     {
@@ -44890,9 +44913,10 @@
         "PROVINCENAME": "浙江省",
         "PROVINCENAME_EN": "Chekiang Province",
         "center": [
-          120.51737497597448,
-          29.25875873582707
-        ]
+          120.5174,
+          29.2588
+        ],
+        "admin_code": "02"
       }
     },
     {
@@ -45890,9 +45914,10 @@
         "PROVINCENAME": "河北省",
         "PROVINCENAME_EN": "Hopeh Province",
         "center": [
-          117.10197970494949,
-          37.91292247754035
-        ]
+          117.102,
+          37.9129
+        ],
+        "admin_code": "15"
       }
     },
     {
@@ -50050,9 +50075,10 @@
         "PROVINCENAME": "廣西省",
         "PROVINCENAME_EN": "Kwangsi Province",
         "center": [
-          108.49310514248837,
-          23.68728129924261
-        ]
+          108.4931,
+          23.6873
+        ],
+        "admin_code": "12"
       }
     },
     {
@@ -55830,9 +55856,10 @@
         "PROVINCENAME": "山東省",
         "PROVINCENAME_EN": "Shantung Province",
         "center": [
-          119.11250010334714,
-          36.43540061599577
-        ]
+          119.1125,
+          36.4354
+        ],
+        "admin_code": "16"
       }
     },
     {
@@ -241620,9 +241647,10 @@
         "PROVINCENAME": "福建省",
         "PROVINCENAME_EN": "Fukien Province",
         "center": [
-          118.36268338757836,
-          25.95802256683807
-        ]
+          118.3627,
+          25.958
+        ],
+        "admin_code": "09"
       }
     },
     {
@@ -246636,9 +246664,10 @@
         "PROVINCENAME": "江蘇省",
         "PROVINCENAME_EN": "Kiangsu Province",
         "center": [
-          119.61361938732497,
-          32.85041647344156
-        ]
+          119.6136,
+          32.8504
+        ],
+        "admin_code": "01"
       }
     },
     {
@@ -621228,9 +621257,10 @@
         "PROVINCENAME": "臺灣省",
         "PROVINCENAME_EN": "Taiwan Province",
         "center": [
-          120.66068560346426,
-          23.598867516584125
-        ]
+          120.6607,
+          23.5989
+        ],
+        "admin_code": "10"
       }
     },
     {
@@ -633298,9 +633328,10 @@
         "PROVINCENAME": "廣東省",
         "PROVINCENAME_EN": "Kwangtung Province",
         "center": [
-          113.4891662597652,
-          22.877735199220147
-        ]
+          113.4892,
+          22.8777
+        ],
+        "admin_code": "11"
       }
     },
     {
@@ -635646,9 +635677,10 @@
         "PROVINCENAME": "海南特別行政區",
         "PROVINCENAME_EN": "Hainan Special Administrative Region",
         "center": [
-          109.94208526612226,
-          19.16097259550894
-        ]
+          109.9421,
+          19.161
+        ],
+        "admin_code": "36"
       }
     }
   ]
