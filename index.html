@@ -2,61 +2,209 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
   <title>中華民國全圖</title>
   <!-- 引入 Leaflet CSS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f5f5f7;
+      --region-fill: #ffffff;
+      --region-hover: #ffe9a6;
+      --region-press: #ffdc73;
+      --region-stroke: #6e6e73;
+      --text: #1d1d1f;
+      --text-secondary: #6e6e73;
+      --glass: rgba(255, 255, 255, 0.62);
+      --glass-edge: rgba(255, 255, 255, 0.7);
+      --hairline: rgba(0, 0, 0, 0.08);
+      --shadow: 0 8px 30px rgba(0, 0, 0, 0.14), 0 1px 3px rgba(0, 0, 0, 0.08);
+      --error: #d70015;
+      --ease-out: cubic-bezier(0.2, 0.9, 0.3, 1); /* 臨界阻尼：無回彈 */
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #000000;
+        --region-fill: #2c2c2e;
+        --region-hover: #5c4a16;
+        --region-press: #7a6120;
+        --region-stroke: #98989d;
+        --text: #f5f5f7;
+        --text-secondary: #98989d;
+        --glass: rgba(44, 44, 46, 0.62);
+        --glass-edge: rgba(255, 255, 255, 0.14);
+        --hairline: rgba(255, 255, 255, 0.1);
+        --shadow: 0 8px 30px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.4);
+        --error: #ff453a;
+      }
+    }
+
     html, body, #map {
       width: 100%;
       height: 100%;
       margin: 0;
       padding: 0;
-      background-color: #f4f6f8;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      font: 100%/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
     }
+
+    /* ── 地圖區塊：由 CSS 控制外觀，回饋即時（按下即反應） ── */
+    path.roc-region {
+      fill: var(--region-fill);
+      fill-opacity: 1;
+      stroke: var(--region-stroke);
+      stroke-width: 1;
+      stroke-linejoin: round;
+      transition: fill 160ms ease-out, stroke-width 160ms ease-out;
+      outline: none;
+    }
+    path.roc-region:hover { fill: var(--region-hover); stroke-width: 1.8; }
+    path.roc-region:active { fill: var(--region-press); transition-duration: 60ms; }
+
+    /* ── 狀態膠囊：半透明材質 ── */
     #status {
       position: absolute;
-      top: 15px;
-      right: 15px;
+      top: calc(env(safe-area-inset-top, 0px) + 16px);
+      left: 50%;
       z-index: 1000;
-      background: rgba(255, 255, 255, 0.95);
-      padding: 10px 14px;
-      border-radius: 8px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
-      font-size: 14px;
-      color: #2c3e50;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px 8px 12px;
+      border-radius: 999px;
+      background: var(--glass);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid var(--glass-edge);
+      box-shadow: var(--shadow);
+      color: var(--text);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      transform: translateX(-50%);
+      opacity: 1;
+      transition: opacity 400ms ease-out;
+      animation: materialize 420ms var(--ease-out) both;
+      pointer-events: none;
     }
-    /* Popup 資訊表格樣式，避免座標或文字過長超出格子 */
+    #status.is-quiet { opacity: 0; }
+    #status[data-state="error"] { color: var(--error); }
+    #status .dot {
+      width: 12px;
+      height: 12px;
+      flex: none;
+      border-radius: 50%;
+      border: 2px solid var(--hairline);
+      border-top-color: var(--text-secondary);
+      animation: spin 800ms linear infinite;
+    }
+    #status[data-state="ready"] .dot {
+      animation: none;
+      border: none;
+      background: #34c759;
+    }
+    #status[data-state="error"] .dot {
+      animation: none;
+      border: none;
+      background: var(--error);
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes materialize {
+      from { opacity: 0; filter: blur(8px); transform: translateX(-50%) scale(0.92); }
+      to   { opacity: 1; filter: blur(0);   transform: translateX(-50%) scale(1); }
+    }
+
+    /* ── Popup：玻璃材質，從點擊處長出 ── */
+    .leaflet-popup-content-wrapper {
+      padding: 2px;
+      border-radius: 16px;
+      background: var(--glass);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid var(--glass-edge);
+      box-shadow: var(--shadow);
+      color: var(--text);
+      transform-origin: 50% 100%;
+      animation: pop-in 320ms var(--ease-out) both;
+    }
+    .leaflet-popup-content { margin: 12px 16px; }
+    .leaflet-popup-tip {
+      background: var(--glass);
+      -webkit-backdrop-filter: blur(24px);
+      backdrop-filter: blur(24px);
+      box-shadow: none;
+    }
+    .leaflet-container a.leaflet-popup-close-button {
+      top: 8px;
+      right: 8px;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      font: 400 18px/24px system-ui, sans-serif;
+      text-align: center;
+      color: var(--text-secondary);
+      border-radius: 50%;
+      transition: background 120ms ease-out, transform 100ms ease-out;
+    }
+    .leaflet-container a.leaflet-popup-close-button:hover { background: var(--hairline); color: var(--text); }
+    .leaflet-container a.leaflet-popup-close-button:active { transform: scale(0.92); }
+    @keyframes pop-in {
+      from { opacity: 0; filter: blur(6px); transform: scale(0.9); }
+      to   { opacity: 1; filter: blur(0);   transform: scale(1); }
+    }
+
+    /* Popup 資訊表格：避免座標或文字過長超出格子 */
     .info-table {
       border-collapse: collapse;
-      font-size: 13px;
-      line-height: 1.4;
+      font-size: 0.8125rem;
+      line-height: 1.45;
       max-width: 280px;
     }
-    .info-table td {
-      padding: 4px 0;
-      vertical-align: top;
-    }
+    .info-table td { padding: 3px 0; vertical-align: top; }
     .info-table td.label {
-      padding-right: 10px;
-      font-weight: 600;
-      color: #34495e;
+      padding-right: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
       white-space: nowrap;
     }
     .info-table td.value {
-      color: #2c3e50;
+      font-weight: 600;
+      color: var(--text);
       word-break: break-word;
     }
+
     /* 隱藏右下角 Leaflet 預設版權字樣 */
-    .leaflet-control-attribution {
-      display: none;
+    .leaflet-control-attribution { display: none; }
+
+    /* ── 無障礙 ── */
+    @media (prefers-reduced-motion: reduce) {
+      #status, .leaflet-popup-content-wrapper { animation: opacity-in 200ms ease both; }
+      #status .dot { animation: none; }
+      path.roc-region { transition: none; }
+      @keyframes opacity-in { from { opacity: 0; } to { opacity: 1; } }
+    }
+    @media (prefers-reduced-transparency: reduce) {
+      :root { --glass: Canvas; }
+      #status, .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+    }
+    @media (prefers-contrast: more) {
+      :root { --glass-edge: CanvasText; --text-secondary: CanvasText; }
     }
   </style>
 </head>
 <body>
 
-  <div id="status">正在載入 GeoJSON...</div>
+  <div id="status" data-state="loading" role="status" aria-live="polite">
+    <span class="dot"></span><span id="status-text">正在載入 GeoJSON…</span>
+  </div>
   <div id="map"></div>
 
   <!-- 引入 Leaflet JS -->
@@ -78,13 +226,24 @@
     const geojsonUrl = 'https://raw.githubusercontent.com/091cc/ROC_geojson/main/begonia_mapped.geo.json';
     const fallbackUrl = 'https://raw.githubusercontent.com/091cc/ROC_geojson/main/begonia.geo.json';
     const statusEl = document.getElementById('status');
+    const statusText = document.getElementById('status-text');
     let geojsonLayer = null;
+
+    function setStatus(state, text) {
+      statusEl.dataset.state = state;
+      statusText.textContent = text;
+    }
 
     // 置中函式
     function centerGeoJSON() {
       if (geojsonLayer && geojsonLayer.getBounds().isValid()) {
         map.fitBounds(geojsonLayer.getBounds(), { padding: [30, 30] });
       }
+    }
+
+    // 轉義文字，避免屬性內容破壞 popup 結構
+    function esc(v) {
+      return String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
     // 格式化 center 座標：保留 4 位小數並加上 °E / °N
@@ -114,30 +273,16 @@
     loadGeoJSON()
       .then(geojsonData => {
         geojsonLayer = L.geoJSON(geojsonData, {
-          style: {
-            color: '#2c3e50',
-            weight: 1.5,
-            fillColor: '#ffffff',
-            fillOpacity: 1
-          },
+          // 外觀交給 CSS（含深色模式、hover、按下回饋）
+          style: { className: 'roc-region' },
           onEachFeature: function (feature, featureLayer) {
-            featureLayer.on('mouseover', function () {
-              this.setStyle({
-                fillColor: '#ffeaa7',
-                weight: 2.5
-              });
-            });
-            featureLayer.on('mouseout', function () {
-              geojsonLayer.resetStyle(this);
-            });
-
             if (feature.properties) {
               let rows = '';
               for (const [key, value] of Object.entries(feature.properties)) {
                 const displayVal = key === 'center' ? formatCenter(value) : value;
                 rows += `<tr>
-                  <td class="label">${key}</td>
-                  <td class="value">${displayVal}</td>
+                  <td class="label">${esc(key)}</td>
+                  <td class="value">${esc(displayVal)}</td>
                 </tr>`;
               }
               featureLayer.bindPopup(
@@ -152,12 +297,12 @@
         }).addTo(map);
 
         centerGeoJSON();
-        statusEl.textContent = '載入完成，點擊區塊查看資訊';
+        setStatus('ready', '載入完成，點擊區塊查看資訊');
+        setTimeout(() => statusEl.classList.add('is-quiet'), 3500); // 提示完成使命後淡出
       })
       .catch(err => {
         console.error(err);
-        statusEl.textContent = `載入失敗：${err.message}`;
-        statusEl.style.color = '#c0392b';
+        setStatus('error', `載入失敗：${err.message}`);
       });
 
     // 當瀏覽器視窗大小改變時，重新計算並維持正中間
