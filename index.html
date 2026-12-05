@@ -181,16 +181,63 @@
     /* 隱藏右下角 Leaflet 預設版權字樣 */
     .leaflet-control-attribution { display: none; }
 
+    /* ── 控制列：玻璃材質、按下即回饋 ── */
+    .leaflet-bottom.leaflet-right { padding: 0 max(16px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 16px) 0; }
+    .leaflet-right .leaflet-control.nav-bar { margin: 0; }
+    .nav-bar {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 14px;
+      background: var(--glass);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid var(--glass-edge);
+      box-shadow: var(--shadow);
+    }
+    .nav-bar button {
+      appearance: none;
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      transition: background 120ms ease-out, opacity 200ms ease-out;
+    }
+    .nav-bar button + button { border-top: 1px solid var(--hairline); }
+    .nav-bar button svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform 100ms ease-out;
+    }
+    .nav-bar button:hover { background: var(--hairline); }
+    .nav-bar button:active { background: var(--hairline); transition-duration: 40ms; }
+    .nav-bar button:active svg { transform: scale(0.88); }
+    .nav-bar button:disabled { opacity: 0.35; cursor: default; background: transparent; }
+    .nav-bar button:focus-visible { outline: 2px solid #0a84ff; outline-offset: -2px; border-radius: 14px; }
+    /* 拖曳時使用抓取手勢游標 */
+    .leaflet-dragging .leaflet-grab path.roc-region { cursor: grabbing; }
+
     /* ── 無障礙 ── */
     @media (prefers-reduced-motion: reduce) {
       #status, .leaflet-popup-content-wrapper { animation: opacity-in 200ms ease both; }
       #status .dot { animation: none; }
-      path.roc-region { transition: none; }
+      path.roc-region, .nav-bar button, .nav-bar button svg { transition: none; }
       @keyframes opacity-in { from { opacity: 0; } to { opacity: 1; } }
     }
     @media (prefers-reduced-transparency: reduce) {
       :root { --glass: Canvas; }
-      #status, .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+      #status, .nav-bar, .leaflet-popup-content-wrapper, .leaflet-popup-tip {
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
       }
@@ -210,16 +257,29 @@
   <!-- 引入 Leaflet JS -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    // 初始化畫布並鎖定所有縮放與拖曳功能
+    // 初始化畫布：開啟連續縮放、慣性拖曳與彈性邊界
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const map = L.map('map', {
-      zoomSnap: 0.1,             // 讓自動置中時的縮放比例更精準貼合螢幕
-      zoomControl: false,        // 移除左上角 + / - 縮放按鈕
-      scrollWheelZoom: false,    // 停用滑鼠滾輪縮放
-      doubleClickZoom: false,    // 停用雙擊縮放
-      touchZoom: false,          // 停用觸控雙指縮放
-      boxZoom: false,            // 停用框選縮放
-      keyboard: false,           // 停用鍵盤操作
-      dragging: false            // 停用滑鼠/觸控拖曳移動（確保永遠在正中間）
+      zoomControl: false,          // 改用下方自訂的玻璃材質控制列
+      zoomSnap: 0,                 // 連續縮放：手勢停在哪就停在哪，不吸附到整數級距
+      zoomDelta: 1,                // 按鈕 / 鍵盤每次縮放一級
+      wheelPxPerZoomLevel: 90,     // 滾輪 / 觸控板雙指縮放更跟手
+      wheelDebounceTime: 16,       // 縮短滾輪合併延遲，降低延遲感
+      scrollWheelZoom: true,       // 以游標位置為中心縮放
+      touchZoom: true,             // 雙指縮放以兩指中心為準
+      doubleClickZoom: true,
+      boxZoom: false,
+      keyboard: true,
+      dragging: true,
+      inertia: !reduceMotion,      // 放開後帶著速度滑行
+      inertiaDeceleration: 2600,   // 減速度越小滑得越遠
+      inertiaMaxSpeed: 3000,
+      easeLinearity: 0.2,          // 越小越接近指數衰減
+      bounceAtZoomLimits: true,    // 縮放到極限時有彈性回饋，不硬停
+      maxBoundsViscosity: 0.5,     // 拖出邊界時逐漸增加阻力（橡皮筋），放開後彈回
+      zoomAnimation: !reduceMotion,
+      minZoom: 1,
+      maxZoom: 12
     }).setView([35, 105], 4);
 
     // 若已將新檔上傳至 GitHub，可改成 begonia_mapped.geo.json；若覆蓋原檔則維持 begonia.geo.json
@@ -234,12 +294,54 @@
       statusText.textContent = text;
     }
 
-    // 置中函式
-    function centerGeoJSON() {
-      if (geojsonLayer && geojsonLayer.getBounds().isValid()) {
-        map.fitBounds(geojsonLayer.getBounds(), { padding: [30, 30] });
-      }
+    const FIT_PADDING = L.point(30, 30);
+    let homeZoom = null;
+
+    // 計算「全圖」縮放級距，並以它作為最小縮放與彈性邊界
+    function refreshLimits() {
+      if (!geojsonLayer || !geojsonLayer.getBounds().isValid()) return;
+      const bounds = geojsonLayer.getBounds();
+      homeZoom = map.getBoundsZoom(bounds, false, FIT_PADDING);
+      map.setMinZoom(homeZoom);
+      map.setMaxZoom(homeZoom + 7);
+      map.setMaxBounds(bounds.pad(0.3));
     }
+
+    // 回到全圖
+    function centerGeoJSON(animate = true) {
+      if (!geojsonLayer || !geojsonLayer.getBounds().isValid()) return;
+      refreshLimits();
+      map.fitBounds(geojsonLayer.getBounds(), { padding: [30, 30], animate });
+    }
+
+    // 玻璃材質控制列：放大 / 縮小 / 回到全圖
+    const NavControl = L.Control.extend({
+      options: { position: 'bottomright' },
+      onAdd() {
+        const bar = L.DomUtil.create('div', 'nav-bar');
+        L.DomEvent.disableClickPropagation(bar);
+        const make = (html, label, fn) => {
+          const b = L.DomUtil.create('button', '', bar);
+          b.type = 'button';
+          b.innerHTML = html;
+          b.setAttribute('aria-label', label);
+          b.addEventListener('click', fn);
+          return b;
+        };
+        this.zin = make('<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>', '放大', () => map.zoomIn(1));
+        this.zout = make('<svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>', '縮小', () => map.zoomOut(1));
+        this.home = make('<svg viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>', '回到全圖', () => centerGeoJSON(true));
+        return bar;
+      },
+      sync() {
+        // 在縮放極限時淡化對應按鈕
+        this.zin.disabled = map.getZoom() >= map.getMaxZoom() - 0.01;
+        this.zout.disabled = map.getZoom() <= map.getMinZoom() + 0.01;
+        this.home.disabled = this.zout.disabled && map.getBounds().contains(geojsonLayer.getBounds().getCenter());
+      }
+    });
+    const nav = new NavControl().addTo(map);
+    map.on('zoom move', () => geojsonLayer && nav.sync());
 
     // 轉義文字，避免屬性內容破壞 popup 結構
     function esc(v) {
@@ -288,7 +390,8 @@
               featureLayer.bindPopup(
                 `<table class="info-table">${rows}</table>`,
                 {
-                  autoPan: false, // 點擊彈出資訊視窗時，不讓畫面跟著移動偏移
+                  autoPan: true,  // 現在可自由移動地圖，popup 超出畫面時自動帶回視野
+                  autoPanPadding: [24, 24],
                   maxWidth: 320
                 }
               );
@@ -296,8 +399,9 @@
           }
         }).addTo(map);
 
-        centerGeoJSON();
-        setStatus('ready', '載入完成，點擊區塊查看資訊');
+        centerGeoJSON(false);
+        nav.sync();
+        setStatus('ready', '載入完成，可拖曳、縮放，點擊區塊查看資訊');
         setTimeout(() => statusEl.classList.add('is-quiet'), 3500); // 提示完成使命後淡出
       })
       .catch(err => {
@@ -305,8 +409,13 @@
         setStatus('error', `載入失敗：${err.message}`);
       });
 
-    // 當瀏覽器視窗大小改變時，重新計算並維持正中間
-    window.addEventListener('resize', centerGeoJSON);
+    // 視窗大小改變：若原本就在全圖視角則維持置中；否則保留使用者目前的位置
+    window.addEventListener('resize', () => {
+      if (!geojsonLayer) return;
+      const wasHome = homeZoom !== null && map.getZoom() <= homeZoom + 0.05;
+      map.invalidateSize();
+      if (wasHome) centerGeoJSON(false); else refreshLimits();
+    });
   </script>
 </body>
 </html>
